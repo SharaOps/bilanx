@@ -3205,7 +3205,7 @@ def leave_request_create(request):
                     )
                     mail_thread.start()
                     form = UserLeaveRequestCreationForm(employee=emp)
-                    if len(LeaveRequest.objects.filter(employee_id=emp_id)) == 1:
+                    if LeaveRequest.objects.filter(employee_id=emp_id).count() == 1:
                         return HttpResponse(
                             "<script>window.location.reload();</script>"
                         )

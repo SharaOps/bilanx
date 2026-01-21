@@ -60,7 +60,7 @@ def create_filing_status(request):
             filing_status_form.save()
             messages.success(request, _("Filing status created successfully "))
             filing_status_form = FilingStatusForm()
-            if len(FilingStatus.objects.filter()) == 1:
+            if FilingStatus.objects.count() == 1:
                 return HttpResponse("<script>window.location.reload()</script>")
     return render(
         request,
