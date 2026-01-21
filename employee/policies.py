@@ -353,7 +353,7 @@ def remove_employee_disciplinary_action(request, action_id, emp_id):
 
     dis_action.employee_id.remove(employee)
 
-    employees = len(dis_action.employee_id.all())
+    employees = dis_action.employee_id.count()
 
     if employees == 0:
         dis_action.delete()

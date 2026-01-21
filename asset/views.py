@@ -1655,8 +1655,7 @@ def asset_category_chart(_request):
     asset_categories = AssetCategory.objects.all()
     data = []
     for asset_category in asset_categories:
-        category_count = 0
-        category_count = len(asset_category.asset_set.filter(asset_status="In use"))
+        category_count = asset_category.asset_set.filter(asset_status="In use").count()
         data.append(category_count)
 
     labels = [category.asset_category_name for category in asset_categories]

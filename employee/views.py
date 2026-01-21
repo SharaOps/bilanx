@@ -702,12 +702,10 @@ def document_delete(request, id):
                     employee_id=document_first.employee_id
                 )
                 if not existing_documents:
-                    return HttpResponse(
-                        f"""
+                    return HttpResponse(f"""
                             <span hx-get='/employee/document-tab/{document_first.employee_id.id}?employee_view=true'
                             hx-target='#document_target' hx-trigger='load'></span>
-                        """
-                    )
+                        """)
             return HttpResponse("<script>$('#reloadMessagesButton').click();</script>")
         else:
             messages.error(request, _("Document not found"))
@@ -1632,16 +1630,14 @@ def employee_create_update_personal_info(request, obj_id=None):
                 f"employee-view-update/{form.instance.id}/",
                 data={"form": form, "work_form": work_form, "bank_form": bank_form},
             )
-        return HttpResponse(
-            """
+        return HttpResponse("""
                 <div class="oh-alert-container">
                     <div class="oh-alert oh-alert--animated oh-alert--success">
                         Personal Info updated
                     </div>
                 </div>
 
-        """
-        )
+        """)
     if obj_id is None:
         return render(
             request,
@@ -1677,8 +1673,7 @@ def employee_update_work_info(request, obj_id=None):
         work_info = form.save(commit=False)
         work_info.employee_id = employee
         work_info.save()
-        return HttpResponse(
-            """
+        return HttpResponse("""
 
                 <div class="oh-alert-container">
                     <div class="oh-alert oh-alert--animated oh-alert--success">
@@ -1686,8 +1681,7 @@ def employee_update_work_info(request, obj_id=None):
                     </div>
                 </div>
 
-        """
-        )
+        """)
     errors = "\n".join(
         [
             f"<li>{form.fields.get(field, field).label}: {', '.join(errors)}</li>"
@@ -1713,15 +1707,13 @@ def employee_update_bank_details(request, obj_id=None):
         bank_info = form.save(commit=False)
         bank_info.employee_id = employee
         bank_info.save()
-        return HttpResponse(
-            """
+        return HttpResponse("""
             <div class="oh-alert-container">
                 <div class="oh-alert oh-alert--animated oh-alert--success">
                     Bank details updated
                 </div>
             </div>
-        """
-        )
+        """)
     errors = "\n".join(
         [
             f"<li>{form.fields.get(field, field).label}: {', '.join(errors)}</li>"
@@ -2427,14 +2419,12 @@ def employee_import(request):
                     employee.save()
             except Exception:
                 error_list.append(employee_dict)
-        return HttpResponse(
-            """
+        return HttpResponse("""
     <div class='alert-success p-3 border-rounded'>
         Employee data has been imported successfully.
     </div>
 
-    """
-        )
+    """)
     data_frame = pd.DataFrame(columns=["employee_full_name", "email", "phone"])
     # Export the DataFrame to an Excel file
     response = HttpResponse(content_type="application/ms-excel")
@@ -2856,8 +2846,8 @@ def dashboard_employee(request):
             {
                 "label": _("Employees"),
                 "data": [
-                    len(employees.filter(is_active=True)),
-                    len(employees.filter(is_active=False)),
+                    employees.filter(is_active=True).count(),
+                    employees.filter(is_active=False).count(),
                 ],
             },
         ],
@@ -2879,9 +2869,9 @@ def dashboard_employee_gender(request):
             {
                 "label": _("Employees"),
                 "data": [
-                    len(employees.filter(gender="male")),
-                    len(employees.filter(gender="female")),
-                    len(employees.filter(gender="other")),
+                    employees.filter(gender="male").count(),
+                    employees.filter(gender="female").count(),
+                    employees.filter(gender="other").count(),
                 ],
             },
         ],
@@ -2899,20 +2889,12 @@ def dashboard_employee_department(request):
     count = []
     departments = Department.objects.all()
     for dept in departments:
-        if len(
-            Employee.objects.filter(
-                employee_work_info__department_id__department=dept, is_active=True
-            )
-        ):
+        emp_count = Employee.objects.filter(
+            employee_work_info__department_id__department=dept, is_active=True
+        ).count()
+        if emp_count:
             labels.append(dept.department)
-            count.append(
-                len(
-                    Employee.objects.filter(
-                        employee_work_info__department_id__department=dept,
-                        is_active=True,
-                    )
-                )
-            )
+            count.append(emp_count)
     response = {
         "dataSet": [{"label": "Department", "data": count}],
         "labels": labels,
